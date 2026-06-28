@@ -1,0 +1,206 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: greenco-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: guardian_admin
+      POSTGRES_PASSWORD: guardian_secure_pass
+      POSTGRES_DB: guardian_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - guardian-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: greenco-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - guardian-network
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/gateway-service
+        SERVICE_PORT: 5000
+    container_name: guardian-gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - TENANT_SERVICE_URL=http://tenant-service:5002
+      - EVIDENCE_SERVICE_URL=http://evidence-service:5003
+      - FRAUD_SERVICE_URL=http://fraud-service:5004
+      - SUSTAINABILITY_SERVICE_URL=http://sustainability-service:5005
+      - NOTIFICATION_SERVICE_URL=http://notification-service:5006
+      - AUDIT_SERVICE_URL=http://audit-service:5007
+      - AI_SERVICE_URL=http://ai-service:5008
+      - ALLOWED_ORIGINS=*
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/auth-service
+        SERVICE_PORT: 5001
+    container_name: guardian-auth
+    environment:
+      - PORT=5001
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  tenant-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/tenant-service
+        SERVICE_PORT: 5002
+    container_name: guardian-tenant
+    environment:
+      - PORT=5002
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  evidence-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/evidence-service
+        SERVICE_PORT: 5003
+    container_name: guardian-evidence
+    environment:
+      - PORT=5003
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  fraud-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/fraud-service
+        SERVICE_PORT: 5004
+    container_name: guardian-fraud
+    environment:
+      - PORT=5004
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  sustainability-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/sustainability-service
+        SERVICE_PORT: 5005
+    container_name: guardian-sustainability
+    environment:
+      - PORT=5005
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/notification-service
+        SERVICE_PORT: 5006
+    container_name: guardian-notification
+    ports:
+      - "5006:5006" # Expose Socket.IO directly for client websocket connection if needed, or route through gateway
+    environment:
+      - PORT=5006
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/audit-service
+        SERVICE_PORT: 5007
+    container_name: guardian-audit
+    environment:
+      - PORT=5007
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: backend/services/ai-service
+        SERVICE_PORT: 5008
+    container_name: guardian-ai
+    environment:
+      - PORT=5008
+      - DATABASE_URL=postgresql://guardian_admin:guardian_secure_pass@postgres:5432/guardian_db?schema=public
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - guardian-network
+
+volumes:
+  pgdata:
+
+networks:
+  guardian-network:
+    driver: bridge

@@ -1,0 +1,32 @@
+{
+  "name": "greenco-guardian-platform",
+  "version": "1.0.0",
+  "description": "Multi-tenant AI-driven Sustainability, Fraud Detection, and Compliance Platform",
+  "private": true,
+  "scripts": {
+    "bootstrap": "npm install && npm run bootstrap:services",
+    "bootstrap:services": "npm run install:shared && npm run install:gateway && npm run install:auth && npm run install:tenant && npm run install:evidence && npm run install:fraud && npm run install:sustainability && npm run install:notification && npm run install:audit && npm run install:ai && npm run install:frontend",
+    "install:shared": "cd shared && npm install",
+    "install:gateway": "cd backend/services/gateway-service && npm install",
+    "install:auth": "cd backend/services/auth-service && npm install",
+    "install:tenant": "cd backend/services/tenant-service && npm install",
+    "install:evidence": "cd backend/services/evidence-service && npm install",
+    "install:fraud": "cd backend/services/fraud-service && npm install",
+    "install:sustainability": "cd backend/services/sustainability-service && npm install",
+    "install:notification": "cd backend/services/notification-service && npm install",
+    "install:audit": "cd backend/services/audit-service && npm install",
+    "install:ai": "cd backend/services/ai-service && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "db:generate": "cd shared && npx prisma generate",
+    "db:push": "cd shared && npx prisma db push",
+    "dev:shared": "cd shared && npm run build",
+    "dev:backend": "concurrently \"npm run dev -w backend/services/gateway-service\" \"npm run dev -w backend/services/auth-service\" \"npm run dev -w backend/services/tenant-service\" \"npm run dev -w backend/services/evidence-service\" \"npm run dev -w backend/services/fraud-service\" \"npm run dev -w backend/services/sustainability-service\" \"npm run dev -w backend/services/notification-service\" \"npm run dev -w backend/services/audit-service\" \"npm run dev -w backend/services/ai-service\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  }
+}
